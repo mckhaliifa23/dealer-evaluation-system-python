@@ -336,19 +336,15 @@
             <div id="allDealersContent"></div>
         </div>
     </div>
-
+    
     <script>
         // ==========================================
         // API CONFIGURATION - UPDATE THESE URLs
         // ==========================================
         const API_CONFIG = {
-            // Python Product Service URL - Replace with your Code Engine URL
-            PRODUCT_SERVICE_URL: 'https://product-details.28r3ud0gyhta.us-east.codeengine.appdomain.cloud/',
-
-            // Node.js Dealer Service URL - Replace with your Code Engine URL
-            DEALER_SERVICE_URL: 'https://dealer-pricing.28r3ud0gyhta.us-east.codeengine.appdomain.cloud/'
+            PRODUCT_SERVICE_URL: 'https://product-details.28r3ud0gyhta.us-east.codeengine.appdomain.cloud/api/dealers/all-products',
+            DEALER_SERVICE_URL: 'https://dealer-pricing.28r3ud0gyhta.us-east.codeengine.appdomain.cloud/api/dealers'
         };
-
         // State management
         let currentProduct = null;
         let allProducts = [];
