@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product-Dealer Evaluation System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .view-toggle button {
+            flex: 1;
+        }
+
+        .view-toggle button.active {
+            background: #764ba2;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .dealer-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .dealer-card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .dealer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .dealer-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .dealer-rating {
+            background: #ffc107;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .dealer-location {
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .dealer-specialties {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .specialty-tag {
+            background: #e9ecef;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            color: #495057;
+        }
+
+        .price-section {
+            background: white;
+            border-radius: 6px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .price-row.original {
+            color: #999;
+            text-decoration: line-through;
+        }
+
+        .price-row.discount {
+            color: #28a745;
+            font-weight: 600;
+        }
+
+        .price-row.final {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #667eea;
+            border-top: 2px solid #e9ecef;
+            padding-top: 10px;
+            margin-top: 10px;
+        }
+
+        .stock-info {
+            display: inline-block;
+            background: #28a745;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            margin-top: 10px;
+        }
+
+        .stock-info.low {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .stock-info.out {
+            background: #dc3545;
+        }
+
+        .shipping-info {
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .all-dealers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .product-item {
+            background: #f8f9fa;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+        .product-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .all-dealers-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Product-Dealer Evaluation System</h1>
+            <p>Compare prices across multiple dealers for the best deals</p>
+        </header>
+
+        <!-- Product Selection Section -->
+        <div class="card">
+            <h2>Select a Product</h2>
+            <div class="form-group">
+                <label for="productSelect">Choose a product to view dealer pricing:</label>
+                <select id="productSelect">
+                    <option value="">-- Select a Product --</option>
+                </select>
+            </div>
+            <button id="comparePrices" disabled>Compare Dealer Prices</button>
+        </div>
+
+        <!-- View Selection -->
+        <div class="card" id="viewSection" style="display: none;">
+            <h2>View Options</h2>
+            <div class="view-toggle">
+                <button id="viewSelected" class="active">Selected Product Dealers</button>
+                <button id="viewAll">All Dealers (All Products)</button>
+            </div>
+        </div>
+
+        <!-- Selected Product Dealers View -->
+        <div class="card" id="selectedProductView">
+            <h2 id="selectedProductTitle">Dealer Pricing</h2>
+            <div id="selectedProductContent"></div>
+        </div>
+
+        <!-- All Dealers View -->
+        <div class="card hidden" id="allDealersView">
+            <h2>All Dealers - Complete Price Comparison</h2>
+            <div id="allDealersContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // API CONFIGURATION - UPDATE THESE URLs
+        // ==========================================
+        const API_CONFIG = {
+            // Python Product Service URL - Replace with your Code Engine URL
+            PRODUCT_SERVICE_URL: 'PRODUCT_SERVICE_URL_PLACEHOLDER',
+
+            // Node.js Dealer Service URL - Replace with your Code Engine URL
+            DEALER_SERVICE_URL: 'DEALER_SERVICE_URL_PLACEHOLDER'
+        };
+
+        // State management
+        let currentProduct = null;
+        let allProducts = [];
+        let allDealers = [];
+
+        // DOM Elements
+        const productSelect = document.getElementById('productSelect');
+        const comparePricesBtn = document.getElementById('comparePrices');
+        const viewSection = document.getElementById('viewSection');
+        const selectedProductView = document.getElementById('selectedProductView');
+        const allDealersView = document.getElementById('allDealersView');
+        const selectedProductTitle = document.getElementById('selectedProductTitle');
+        const selectedProductContent = document.getElementById('selectedProductContent');
+        const allDealersContent = document.getElementById('allDealersContent');
+        const viewSelected = document.getElementById('viewSelected');
+        const viewAll = document.getElementById('viewAll');
+
+        // ==========================================
+        // DROPDOWN PRELOADING LOGIC
+        // ==========================================
+        async function loadProducts() {
+            showLoading(selectedProductContent, 'Loading products...');
+            try {
+                const response = await fetch(`${API_CONFIG.PRODUCT_SERVICE_URL}/api/products`);
+                if (!response.ok) throw new Error('Failed to fetch products');
+
+                const data = await response.json();
+                allProducts = data.products;
+
+                // Populate dropdown
+                productSelect.innerHTML = '<option value="">-- Select a Product --</option>';
+                allProducts.forEach(product => {
+                    const option = document.createElement('option');
+                    option.value = product.id;
+                    option.textContent = `${product.name} (${product.category})`;
+                    productSelect.appendChild(option);
+                });
+
+                selectedProductContent.innerHTML = '<div class="success">Products loaded successfully! Select a product above to compare prices.</div>';
+            } catch (error) {
+                selectedProductContent.innerHTML = `<div class="error">Error loading products: ${error.message}</div>`;
+            }
+        }
+
+        // ==========================================
+        // PRODUCT SELECTION HANDLER
+        // ==========================================
+        productSelect.addEventListener('change', async (e) => {
+            const productId = e.target.value;
+            comparePricesBtn.disabled = !productId;
+
+            if (productId) {
+                currentProduct = allProducts.find(p => p.id === productId);
+                selectedProductTitle.textContent = `${currentProduct.name} - Dealer Pricing`;
+            } else {
+                currentProduct = null;
+                viewSection.style.display = 'none';
+                selectedProductContent.innerHTML = '';
+            }
+        });
+
+        // ==========================================
+        // VIEW TOGGLE HANDLERS
+        // ==========================================
+        viewSelected.addEventListener('click', () => {
+            viewSelected.classList.add('active');
+            viewAll.classList.remove('active');
+            selectedProductView.classList.remove('hidden');
+            allDealersView.classList.add('hidden');
+            if (currentProduct) loadSelectedProductDealers();
+        });
+
+        viewAll.addEventListener('click', () => {
+            viewAll.classList.add('active');
+            viewSelected.classList.remove('active');
+            allDealersView.classList.remove('hidden');
+            selectedProductView.classList.add('hidden');
+            loadAllDealers();
+        });
+
+        // ==========================================
+        // DEALER LISTING BASED ON PRODUCT SELECTION
+        // ==========================================
+        comparePricesBtn.addEventListener('click', () => {
+            viewSection.style.display = 'block';
+            loadSelectedProductDealers();
+        });
+
+        async function loadSelectedProductDealers() {
+            if (!currentProduct) return;
+
+            showLoading(selectedProductContent, `Loading dealer pricing for ${currentProduct.name}...`);
+            try {
+                const response = await fetch(`${API_CONFIG.DEALER_SERVICE_URL}/api/dealers/product/${currentProduct.id}`);
+                if (!response.ok) throw new Error('Failed to fetch dealer pricing');
+
+                const data = await response.json();
+                displaySelectedProductDealers(data.dealers, currentProduct);
+            } catch (error) {
+                selectedProductContent.innerHTML = `<div class="error">Error loading dealer pricing: ${error.message}</div>`;
+            }
+        }
+
+        // ==========================================
+        // PRICE DISPLAY LOGIC (INDIVIDUAL DEALER VIEW)
+        // ==========================================
+        function displaySelectedProductDealers(dealers, product) {
+            if (dealers.length === 0) {
+                selectedProductContent.innerHTML = `
+                    <div class="error">
+                        No dealers currently have this product in stock. Please try another product.
+                    </div>
+                `;
+                return;
+            }
+
+            const bestPrice = Math.min(...dealers.map(d => d.pricing.discounted_price));
+
+            selectedProductContent.innerHTML = `
+                <div class="success">
+                    Found ${dealers.length} dealer(s) with ${product.name} in stock.
+                    Best price: <strong>$${bestPrice.toFixed(2)}</strong>
+                </div>
+                <div class="dealer-list">
+                    ${dealers.map((dealer, index) => createDealerCard(dealer, index === 0)).join('')}
+                </div>
+            `;
+        }
+
+        function createDealerCard(dealer, isBestPrice) {
+            const stockClass = dealer.pricing.stock <= 5 ? 'low' : dealer.pricing.stock === 0 ? 'out' : '';
+            const stockText = dealer.pricing.stock === 0 ? 'Out of Stock' : `${dealer.pricing.stock} in stock`;
+            const bestPriceBadge = isBestPrice ? '<span class="dealer-rating" style="background: #28a745;">BEST PRICE</span>' : '';
+
+            return `
+                <div class="dealer-card" style="${isBestPrice ? 'border-left-color: #28a745;' : ''}">
+                    <div class="dealer-header">
+                        <div class="dealer-name">${dealer.name}</div>
+                        ${bestPriceBadge}
+                    </div>
+                    <div class="dealer-location">Location: ${dealer.location}</div>
+                    <div class="dealer-specialties">
+                        ${dealer.specialties.map(s => `<span class="specialty-tag">${s}</span>`).join('')}
+                    </div>
+
+                    <div class="price-section">
+                        <div class="price-row original">
+                            <span>Original Price:</span>
+                            <span>$${dealer.pricing.original_price.toFixed(2)}</span>
+                        </div>
+                        ${dealer.pricing.discount_percentage > 0 ? `
+                            <div class="price-row discount">
+                                <span>Discount:</span>
+                                <span>${dealer.pricing.discount_percentage}% OFF</span>
+                            </div>
+                        ` : ''}
+                        <div class="price-row final">
+                            <span>Final Price:</span>
+                            <span>$${dealer.pricing.discounted_price.toFixed(2)}</span>
+                        </div>
+                        <div class="stock-info ${stockClass}">${stockText}</div>
+                        <div class="shipping-info">
+                            Shipping: $${dealer.shipping.standard} (Standard) | $${dealer.shipping.expedited} (Expedited)
+                            ${dealer.shipping.free_threshold ? `<br>Free shipping on orders over $${dealer.shipping.free_threshold}` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // ALL DEALERS VIEW - PRICE DISPLAY LOGIC
+        // ==========================================
+        async function loadAllDealers() {
+            showLoading(allDealersContent, 'Loading all dealer pricing...');
+            try {
+                const response = await fetch(`${API_CONFIG.DEALER_SERVICE_URL}/api/dealers/all-products`);
+                if (!response.ok) throw new Error('Failed to fetch all dealer pricing');
+
+                const data = await response.json();
+                displayAllDealers(data.dealers);
+            } catch (error) {
+                allDealersContent.innerHTML = `<div class="error">Error loading dealer pricing: ${error.message}</div>`;
+            }
+        }
+
+        function displayAllDealers(dealers) {
+            allDealersContent.innerHTML = `
+                <div class="success">
+                    Showing pricing from ${dealers.length} dealer(s) across all products.
+                </div>
+                <div class="all-dealers-grid">
+                    ${dealers.map(dealer => createAllDealersCard(dealer)).join('')}
+                </div>
+            `;
+        }
+
+        function createAllDealersCard(dealer) {
+            const productsHtml = Object.entries(dealer.products).map(([productId, pricing]) => {
+                const productName = allProducts.find(p => p.id === productId)?.name || productId;
+                const stockClass = !pricing.in_stock ? 'out' : pricing.stock <= 5 ? 'low' : '';
+                const stockText = !pricing.in_stock ? 'Out of Stock' : `${pricing.stock} in stock`;
+
+                return `
+                    <div class="product-item">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <strong>${productName}</strong>
+                            <span class="stock-info ${stockClass}" style="font-size: 0.75rem;">${stockText}</span>
+                        </div>
+                        <div class="price-row" style="font-size: 0.9rem;">
+                            <span>Price: $${pricing.discounted_price.toFixed(2)}</span>
+                            ${pricing.discount_percentage > 0 ? `<span style="color: #28a745;">-${pricing.discount_percentage}%</span>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            return `
+                <div class="dealer-card">
+                    <div class="dealer-header">
+                        <div class="dealer-name">${dealer.name}</div>
+                        <div class="dealer-rating">★ ${dealer.rating}</div>
+                    </div>
+                    <div class="dealer-location">${dealer.location}</div>
+                    <div class="shipping-info" style="margin-top: 10px; margin-bottom: 15px;">
+                        Shipping: $${dealer.shipping.standard} (Free over $${dealer.shipping.free_threshold})
+                    </div>
+                    <div style="border-top: 1px solid #e9ecef; padding-top: 15px;">
+                        <h4 style="margin-bottom: 10px; color: #667eea;">Products Available:</h4>
+                        ${productsHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // UTILITY FUNCTIONS
+        // ==========================================
+        function showLoading(container, message) {
+            container.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <div>${message}</div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('Product-Dealer Evaluation System initialized');
+            console.log('Product Service URL:', API_CONFIG.PRODUCT_SERVICE_URL);
+            console.log('Dealer Service URL:', API_CONFIG.DEALER_SERVICE_URL);
+            loadProducts();
+        });
+    </script>
+</body>
+</html>
